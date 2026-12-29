@@ -1,0 +1,12 @@
+--- a/usr/share/hostap/common.uc
++++ b/usr/share/hostap/common.uc
+@@ -178,9 +178,8 @@
+ function wdev_set_up(name, up)
+ {
+ 	let ret = rtnl.request(rtnl.const.RTM_SETLINK, 0, { dev: name, change: 1, flags: up ? 1 : 0 });
+-	if (!ret)
+-		return rtnl.error() ?? "Could not set the interface flags";
++	let err = rtnl.error(); if (err) return err;
+ 
+ 	return null;
+ }

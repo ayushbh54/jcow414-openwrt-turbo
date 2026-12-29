@@ -1,0 +1,63 @@
+#!/bin/sh
+# Stock-style JioFiber front status LED monitor for OpenWrt on Sercomm JCOW414
+#   - Boot / loading:        Solid RED
+#   - No internet (2 fails): Blinking RED (500ms ON / 500ms OFF via kernel timer)
+#   - Internet ready:        Solid GREEN
+# Install to: /usr/sbin/jio-led-monitor (chmod +x)
+
+RED="/sys/class/leds/red:status"
+GREEN="/sys/class/leds/green:status"
+BLUE="/sys/class/leds/blue:status"
+
+set_solid_red() {
+    echo none > "$BLUE/trigger"; echo 0 > "$BLUE/brightness"
+    echo none > "$GREEN/trigger"; echo 0 > "$GREEN/brightness"
+    echo none > "$RED/trigger"; echo 1 > "$RED/brightness"
+}
+
+set_blink_red() {
+    echo none > "$BLUE/trigger"; echo 0 > "$BLUE/brightness"
+    echo none > "$GREEN/trigger"; echo 0 > "$GREEN/brightness"
+    echo timer > "$RED/trigger"
+    echo 500 > "$RED/delay_on"
+    echo 500 > "$RED/delay_off"
+}
+
+set_solid_green() {
+    echo none > "$BLUE/trigger"; echo 0 > "$BLUE/brightness"
+    echo none > "$RED/trigger"; echo 0 > "$RED/brightness"
+    echo none > "$GREEN/trigger"; echo 1 > "$GREEN/brightness"
+}
+
+check_internet() {
+    ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && return 0
+    ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1 && return 0
+    return 1
+}
+
+STATE="boot"
+FAILS=0
+
+# Keep solid red while boot finishes
+set_solid_red
+sleep 3
+
+while true; do
+    if check_internet; then
+        FAILS=0
+        if [ "$STATE" != "online" ]; then
+            set_solid_green
+            STATE="online"
+        fi
+    else
+        FAILS=$((FAILS + 1))
+        # Anti-flicker debounce: blink red immediately after boot, or after 2 consecutive misses
+        if [ "$STATE" = "boot" ] || [ "$FAILS" -ge 2 ]; then
+            if [ "$STATE" != "offline" ]; then
+                set_blink_red
+                STATE="offline"
+            fi
+        fi
+    fi
+    sleep 5
+done

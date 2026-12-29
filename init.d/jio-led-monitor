@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# procd init script for /usr/sbin/jio-led-monitor
+# Install to: /etc/init.d/jio-led-monitor (chmod +x)
+# Enable: /etc/init.d/jio-led-monitor enable && /etc/init.d/jio-led-monitor start
+
+START=99
+STOP=10
+USE_PROCD=1
+
+start_service() {
+    procd_open_instance
+    procd_set_param command /usr/sbin/jio-led-monitor
+    procd_set_param respawn 3600 5 0
+    procd_close_instance
+}

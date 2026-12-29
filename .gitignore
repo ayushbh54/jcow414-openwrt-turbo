@@ -1,0 +1,13 @@
+# Firmware binaries, stock backups, and secrets — never commit
+*.img
+*.sig
+*.trx
+*.bin
+*.enc
+*.key
+*.pem
+.env
+*.local
+JFxploit/
+__pycache__/
+.DS_Store
