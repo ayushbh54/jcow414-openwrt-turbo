@@ -164,6 +164,7 @@ Every real issue encountered during bring-up and its exact fix:
 | Extender `5G` shows 2 bars while upstream `2.4G` shows 3 bars | `2.4 GHz` always penetrates walls farther than `5 GHz` | Compare `5G` vs `5G` (`1082_5G` beat upstream `5G` by +1 full bar in testing!). |
 | `Mac` Wi-Fi vs USB internet drop during setup | macOS routes default traffic over Wi-Fi unless iPhone USB is active above it | Flashing needs **zero internet** once files are downloaded locally; keep `en0` on the router during flashing. |
 | Phone / laptop keeps disconnecting & reconnecting every few seconds/minutes | `hostapd` default `disassoc_low_ack='1'` force-kicks weak clients (`excessive missing ACKs`) + 5-min `inactivity` timer + 10-min `wpa_group_rekey` | Set `disassoc_low_ack='0'`, `max_inactivity='1800'`, `wpa_group_rekey='86400'`, `skip_inactivity_poll='0'` on both APs (now applied automatically by `setup-jcow414-extender.sh`). |
+| Sudden latency spikes / drops under downloads with SQM `diffserv4` | Upstream ISP/router tags bulk download traffic as `Voice` (`CS6`/`EF`), trapping ~50% of traffic inside the capped 25% `Voice` tin (`2,895` drops measured!) | Use `besteffort wash rtt 40ms` on ingress (`iqdisc_opts`) and `diffserv4 rtt 40ms` on egress (`eqdisc_opts`) — cut ingress queue delay from `3.33 ms` to **`14 us`** with **`0` drops**. |
 
 ---
 

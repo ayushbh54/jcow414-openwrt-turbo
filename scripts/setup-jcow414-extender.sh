@@ -218,8 +218,8 @@ if [ "$SQM_DOWN_KBPS" -gt 0 ] && [ "$SQM_UP_KBPS" -gt 0 ]; then
     uci set sqm.wwan5.linklayer='ethernet'
     uci set sqm.wwan5.overhead='18'
     uci set sqm.wwan5.use_mq='0'
-    uci set sqm.wwan5.iqdisc_opts='nat dual-dsthost ingress diffserv4 rtt 20ms'
-    uci set sqm.wwan5.eqdisc_opts='nat dual-srchost diffserv4 rtt 20ms'
+    uci set sqm.wwan5.iqdisc_opts='nat dual-dsthost ingress besteffort wash rtt 40ms'
+    uci set sqm.wwan5.eqdisc_opts='nat dual-srchost diffserv4 rtt 40ms'
     uci commit sqm
     /etc/init.d/sqm enable
 fi
