@@ -141,6 +141,7 @@ uci set wireless.default_radio0.disassoc_low_ack='0'
 uci set wireless.default_radio0.max_inactivity='1800'
 uci set wireless.default_radio0.wpa_group_rekey='86400'
 uci set wireless.default_radio0.skip_inactivity_poll='0'
+uci set wireless.default_radio0.uapsd='0'
 uci set wireless.default_radio0.network='lan'
 uci set wireless.default_radio0.disabled='0'
 
@@ -168,6 +169,7 @@ uci set wireless.default_radio1.disassoc_low_ack='0'
 uci set wireless.default_radio1.max_inactivity='1800'
 uci set wireless.default_radio1.wpa_group_rekey='86400'
 uci set wireless.default_radio1.skip_inactivity_poll='0'
+uci set wireless.default_radio1.uapsd='0'
 uci set wireless.default_radio1.network='lan'
 uci set wireless.default_radio1.disabled='0'
 
@@ -197,6 +199,10 @@ fi
 
 uci set dhcp.@dnsmasq[0].cachesize='10000'
 uci set dhcp.@dnsmasq[0].min_cache_ttl='300'
+# Silence odhcpd 'No default route present' spam when using IPv4-only Wi-Fi uplinks.
+# Re-enable with ra='server' dhcpv6='server' if using live IPv6 GPON fiber.
+uci set dhcp.lan.ra='disabled'
+uci set dhcp.lan.dhcpv6='disabled'
 uci commit dhcp
 
 echo "[*] 6/9 Configuring SQM/CAKE (only if SQM_DOWN_KBPS and SQM_UP_KBPS > 0)..."
@@ -269,7 +275,10 @@ printf '%s\n%s\n' "$ADMIN_PASS" "$ADMIN_PASS" | passwd root
 if [ "$ENABLE_ADBLOCK" = "1" ] && [ -x /etc/init.d/adblock-fast ]; then
     echo "[*] Enabling adblock-fast (Hagezi Pro, AdAway, CERT Polska, NoCoin)..."
     uci set adblock-fast.config.enabled='1'
-    uci set adblock-fast.config.force_dns='1'
+    # Leave force_dns='0' here so https-dns-proxy remains the single firewall redirector for ports 53/853
+    uci set adblock-fast.config.force_dns='0'
+    uci set adblock-fast.config.compressed_cache='1'
+    uci set adblock-fast.config.compressed_cache_dir='/etc'
     uci set adblock-fast.config.dns='dnsmasq.servers'
     i=0
     while uci -q get "adblock-fast.@file_url[$i]" >/dev/null; do
