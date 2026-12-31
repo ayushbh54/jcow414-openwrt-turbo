@@ -137,6 +137,10 @@ uci set wireless.default_radio0.ssid="$AP_2G_SSID"
 uci set wireless.default_radio0.key="$AP_PASS"
 uci set wireless.default_radio0.encryption='psk2'
 uci set wireless.default_radio0.ieee80211w='0'
+uci set wireless.default_radio0.disassoc_low_ack='0'
+uci set wireless.default_radio0.max_inactivity='1800'
+uci set wireless.default_radio0.wpa_group_rekey='86400'
+uci set wireless.default_radio0.skip_inactivity_poll='0'
 uci set wireless.default_radio0.network='lan'
 uci set wireless.default_radio0.disabled='0'
 
@@ -160,6 +164,10 @@ uci set wireless.default_radio1.ssid="$AP_5G_SSID"
 uci set wireless.default_radio1.key="$AP_PASS"
 uci set wireless.default_radio1.encryption='psk2'
 uci set wireless.default_radio1.ieee80211w='0'
+uci set wireless.default_radio1.disassoc_low_ack='0'
+uci set wireless.default_radio1.max_inactivity='1800'
+uci set wireless.default_radio1.wpa_group_rekey='86400'
+uci set wireless.default_radio1.skip_inactivity_poll='0'
 uci set wireless.default_radio1.network='lan'
 uci set wireless.default_radio1.disabled='0'
 
